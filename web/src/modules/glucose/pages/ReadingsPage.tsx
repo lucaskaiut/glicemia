@@ -21,6 +21,7 @@ import { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
 import { useUiStore } from '@/shared/stores/ui.store'
 import { RangeBadge } from '../components/RangeBadge'
+import { ReadingCardList } from '../components/ReadingCardList'
 import { useDeleteReading, useGlucoseReadings, useUpdateReading } from '../hooks/useGlucose'
 import type { GlucoseRange, GlucoseReading, MealTag, ReadingFilters } from '../types'
 import { MEAL_LABELS, MEAL_OPTIONS, RANGE_META, RANGE_ORDER, fmt } from '../utils/glucose'
@@ -137,6 +138,10 @@ export default function ReadingsPage() {
     },
   ]
 
+  const emptyState = (
+    <EmptyState icon={ListOrdered} title="Nenhuma medição encontrada" description="Ajuste os filtros ou conecte o glicosímetro." />
+  )
+
   return (
     <Page>
       <PageHeader
@@ -152,7 +157,7 @@ export default function ReadingsPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Field label="De" htmlFor="f-from">
           <Input id="f-from" type="date" value={filters.from ?? ''} onChange={(e) => setFilter('from', e.target.value)} />
         </Field>
@@ -167,14 +172,24 @@ export default function ReadingsPage() {
         </Field>
       </div>
 
-      <Card className="overflow-hidden">
+      <div className="md:hidden">
+        <ReadingCardList
+          readings={query.data?.data ?? []}
+          loading={query.isPending}
+          emptyState={emptyState}
+          onEdit={can(Permission.GLUCOSE_UPDATE) ? setEditing : undefined}
+          onDelete={can(Permission.GLUCOSE_DELETE) ? setDeleting : undefined}
+        />
+      </div>
+
+      <Card className="hidden overflow-hidden md:block">
         <DataTable
           caption="Lista de medições de glicose"
           columns={columns}
           rows={query.data?.data ?? []}
           rowKey={(r) => r.id}
           loading={query.isPending}
-          emptyState={<EmptyState icon={ListOrdered} title="Nenhuma medição encontrada" description="Ajuste os filtros ou conecte o glicosímetro." />}
+          emptyState={emptyState}
         />
       </Card>
 
