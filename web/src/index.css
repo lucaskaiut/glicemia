@@ -130,6 +130,7 @@ body,
 }
 
 body {
+  -webkit-tap-highlight-color: transparent;
   @apply bg-background font-sans text-[0.9375rem] text-foreground antialiased;
   font-feature-settings: 'tnum' 1;
 }
@@ -180,6 +181,15 @@ h2,
   }
 }
 
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -193,8 +203,12 @@ h2,
   animation: toast-in 0.2s ease-out;
 }
 
-.animate-modal-in {
+@utility animate-modal-in {
   animation: modal-in 0.18s ease-out;
+}
+
+@utility animate-sheet-in {
+  animation: sheet-in 0.25s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .animate-fade-in {

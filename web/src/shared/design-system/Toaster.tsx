@@ -17,7 +17,7 @@ export function Toaster() {
     <div
       aria-live="polite"
       aria-label="Notificações"
-      className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-full max-w-sm flex-col gap-2"
+      className="pointer-events-none fixed inset-x-4 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[60] flex flex-col gap-2 md:inset-x-auto md:top-auto md:right-4 md:bottom-4 md:w-full md:max-w-sm"
     >
       {toasts.map((item) => {
         const { icon: Icon, className } = ICONS[item.type]

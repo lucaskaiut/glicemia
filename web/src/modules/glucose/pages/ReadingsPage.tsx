@@ -19,71 +19,13 @@ import {
 import { Can } from '@/app/guards/PermissionGuard'
 import { Permission } from '@/shared/constants/permissions'
 import { usePermissions } from '@/shared/hooks/usePermissions'
-import { isApiError } from '@/shared/api/errors'
+import { useUiStore } from '@/shared/stores/ui.store'
 import { RangeBadge } from '../components/RangeBadge'
-import { useCreateReading, useDeleteReading, useGlucoseReadings, useUpdateReading } from '../hooks/useGlucose'
+import { useDeleteReading, useGlucoseReadings, useUpdateReading } from '../hooks/useGlucose'
 import type { GlucoseRange, GlucoseReading, MealTag, ReadingFilters } from '../types'
-import { MEAL_LABELS, RANGE_META, RANGE_ORDER, fmt } from '../utils/glucose'
+import { MEAL_LABELS, MEAL_OPTIONS, RANGE_META, RANGE_ORDER, fmt } from '../utils/glucose'
 
 const RANGE_OPTIONS = RANGE_ORDER.map((r) => ({ value: r, label: RANGE_META[r].label }))
-const MEAL_OPTIONS = (Object.keys(MEAL_LABELS) as MealTag[]).map((m) => ({ value: m, label: MEAL_LABELS[m] }))
-
-function nowLocalInput(): string {
-  const d = new Date()
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-  return d.toISOString().slice(0, 16)
-}
-
-function NewReadingModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const create = useCreateReading()
-  const [measuredAt, setMeasuredAt] = useState(nowLocalInput)
-  const [value, setValue] = useState('')
-  const [meal, setMeal] = useState<MealTag>('none')
-  const [notes, setNotes] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const submit = async () => {
-    setError(null)
-    try {
-      await create.mutateAsync({ measured_at: measuredAt, value_mg_dl: Number(value), meal_tag: meal, notes: notes || null })
-      setValue('')
-      setNotes('')
-      onClose()
-    } catch (e) {
-      setError(isApiError(e) ? e.message : 'Não foi possível salvar.')
-    }
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="Nova medição"
-      description="Para medições feitas sem o glicosímetro conectado (ou em outro aparelho)."
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-          <Button onClick={submit} loading={create.isPending} disabled={!value}>Salvar</Button>
-        </>
-      }
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Data e hora" htmlFor="measured_at" required>
-          <Input id="measured_at" type="datetime-local" value={measuredAt} onChange={(e) => setMeasuredAt(e.target.value)} />
-        </Field>
-        <Field label="Glicose (mg/dL)" htmlFor="value" required error={error ?? undefined}>
-          <Input id="value" type="number" inputMode="numeric" min={10} max={1000} value={value} onChange={(e) => setValue(e.target.value)} autoFocus />
-        </Field>
-        <Field label="Refeição" htmlFor="meal" className="sm:col-span-2">
-          <Select id="meal" options={MEAL_OPTIONS} value={meal} onChange={(e) => setMeal(e.target.value as MealTag)} />
-        </Field>
-        <Field label="Observação" htmlFor="notes" className="sm:col-span-2">
-          <Textarea id="notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} />
-        </Field>
-      </div>
-    </Modal>
-  )
-}
 
 function EditReadingModal({ reading, onClose }: { reading: GlucoseReading | null; onClose: () => void }) {
   const update = useUpdateReading()
@@ -127,7 +69,7 @@ export default function ReadingsPage() {
   const [filters, setFilters] = useState<ReadingFilters>({ page: 1, per_page: 25 })
   const query = useGlucoseReadings(filters)
   const remove = useDeleteReading()
-  const [creating, setCreating] = useState(false)
+  const openNewReading = useUiStore((state) => state.openNewReading)
   const [editing, setEditing] = useState<GlucoseReading | null>(null)
   const [deleting, setDeleting] = useState<GlucoseReading | null>(null)
 
@@ -202,7 +144,7 @@ export default function ReadingsPage() {
         description="Todas as leituras, da mais recente para a mais antiga."
         actions={
           <Can permission={Permission.GLUCOSE_CREATE}>
-            <Button onClick={() => setCreating(true)}>
+            <Button onClick={openNewReading} className="hidden md:inline-flex">
               <Plus className="size-4" />
               Nova medição
             </Button>
@@ -240,7 +182,6 @@ export default function ReadingsPage() {
         <Pagination meta={query.data.meta} onPageChange={(page) => setFilters((f) => ({ ...f, page }))} />
       )}
 
-      <NewReadingModal open={creating} onClose={() => setCreating(false)} />
       <EditReadingModal key={editing?.id} reading={editing} onClose={() => setEditing(null)} />
       <ConfirmDialog
         open={deleting !== null}

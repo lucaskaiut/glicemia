@@ -17,6 +17,8 @@ export const MEAL_LABELS: Record<MealTag, string> = {
   after_meal: 'Depois da refeição',
 }
 
+export const MEAL_OPTIONS = (Object.keys(MEAL_LABELS) as MealTag[]).map((m) => ({ value: m, label: MEAL_LABELS[m] }))
+
 export function classify(value: number, t: { very_low: number; low: number; high: number; very_high: number }): GlucoseRange {
   if (value < t.very_low) return 'very_low'
   if (value < t.low) return 'low'

@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { PlugZap } from 'lucide-react'
+import { PlugZap, Plus } from 'lucide-react'
 import {
   Alert,
+  Button,
   ButtonLink,
   Card,
   EmptyState,
@@ -11,6 +12,9 @@ import {
   SegmentedControl,
   Skeleton,
 } from '@/shared/design-system'
+import { Permission } from '@/shared/constants/permissions'
+import { usePermissions } from '@/shared/hooks/usePermissions'
+import { useUiStore } from '@/shared/stores/ui.store'
 import { cn } from '@/shared/utils/cn'
 import { DailyChart } from '../components/DailyChart'
 import { HourlyProfile } from '../components/HourlyProfile'
@@ -65,6 +69,9 @@ export default function OverviewPage() {
   const params = useMemo(() => periodParams(period), [period])
   const query = useGlucoseSummary(params)
   const s = query.data
+  const { can } = usePermissions()
+  const canCreate = can(Permission.GLUCOSE_CREATE)
+  const openNewReading = useUiStore((state) => state.openNewReading)
 
   const clockAhead = s?.latest && parseLocal(s.latest.measured_at).getTime() > Date.now() + 60 * 60 * 1000
   const days = s?.daily.length ?? 0
@@ -79,7 +86,15 @@ export default function OverviewPage() {
             : 'Resumo das suas medições'
         }
         actions={
-          <SegmentedControl value={period} options={PERIODS} onChange={setPeriod} className="w-[20rem] max-w-full" />
+          <>
+            <SegmentedControl value={period} options={PERIODS} onChange={setPeriod} className="w-full sm:w-[20rem]" />
+            {canCreate && (
+              <Button onClick={openNewReading} className="hidden md:inline-flex">
+                <Plus className="size-4" aria-hidden="true" />
+                Registrar medição
+              </Button>
+            )}
+          </>
         }
       />
 
@@ -104,7 +119,19 @@ export default function OverviewPage() {
             icon={PlugZap}
             title="Nenhuma medição ainda"
             description="Instale o leitor no computador e conecte o glicosímetro pelo cabo USB — as medições aparecem aqui automaticamente."
-            action={<ButtonLink to="/aparelhos">Configurar o leitor</ButtonLink>}
+            action={
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                {canCreate && (
+                  <Button onClick={openNewReading} className="h-12 sm:h-10">
+                    <Plus className="size-4" aria-hidden="true" />
+                    Registrar medição
+                  </Button>
+                )}
+                <ButtonLink to="/aparelhos" variant={canCreate ? 'secondary' : 'primary'} className="h-12 sm:h-10">
+                  Configurar o leitor
+                </ButtonLink>
+              </div>
+            }
           />
         </Card>
       ) : (
@@ -123,6 +150,12 @@ export default function OverviewPage() {
                   {fmt.full(s.latest.measured_at)} · {relativeTime(s.latest.measured_at)}
                 </span>
               </div>
+              {canCreate && (
+                <Button onClick={openNewReading} className="mt-5 h-12 w-full text-[15px] md:hidden">
+                  <Plus className="size-5" aria-hidden="true" />
+                  Registrar nova medição
+                </Button>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-x-8 gap-y-6 self-center">

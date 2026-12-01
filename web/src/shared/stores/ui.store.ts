@@ -5,6 +5,9 @@ interface UiState {
   openSidebar: () => void
   closeSidebar: () => void
   toggleSidebar: () => void
+  newReadingOpen: boolean
+  openNewReading: () => void
+  closeNewReading: () => void
 }
 
 export const useUiStore = create<UiState>()((set) => ({
@@ -12,4 +15,7 @@ export const useUiStore = create<UiState>()((set) => ({
   openSidebar: () => set({ sidebarOpen: true }),
   closeSidebar: () => set({ sidebarOpen: false }),
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+  newReadingOpen: false,
+  openNewReading: () => set({ newReadingOpen: true }),
+  closeNewReading: () => set({ newReadingOpen: false }),
 }))
