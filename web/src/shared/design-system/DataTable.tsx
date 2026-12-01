@@ -32,8 +32,8 @@ export function DataTable<T>({
   const showEmpty = !loading && rows.length === 0
 
   return (
-    <Card className="overflow-hidden">
-      <div className="overflow-x-auto">
+    <Card className="relative overflow-hidden">
+      <div className="relative overflow-x-auto">
         <table className="min-w-full text-sm">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>

@@ -129,6 +129,23 @@ body,
   height: 100%;
 }
 
+/*
+ * A aplicação nunca pode ser mais larga que a tela: qualquer conteúdo que
+ * estoure (inclusive elementos absolutos como .sr-only) é cortado aqui, em
+ * vez de alargar o documento e deslocar os elementos fixos (barra inferior).
+ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+#root {
+  position: relative;
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
 body {
   -webkit-tap-highlight-color: transparent;
   @apply bg-background font-sans text-[0.9375rem] text-foreground antialiased;
